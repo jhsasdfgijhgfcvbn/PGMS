@@ -1,0 +1,564 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════
+   CSS VARIABLES
+══════════════════════════════════════════════════════ */
+:root {
+  /* Layout */
+  --sidebar-width: 220px;
+  --sidebar-collapsed: 60px;
+  --topbar-height: 56px;
+  --bottom-nav-height: 64px;
+  --top-nav-height: 52px;
+
+  /* Transitions */
+  --t-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --t-normal: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  --t-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Light mode surfaces */
+  --bg-base: #f4f6fb;
+  --bg-card: #ffffff;
+  --bg-elevated: #f8fafd;
+  --border: rgba(0, 0, 0, 0.07);
+  --border-strong: rgba(0, 0, 0, 0.12);
+
+  /* Text */
+  --text-primary: #0a0a14;
+  --text-secondary: #4b5563;
+  --text-tertiary: #9ca3af;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --shadow-lift: 0 16px 40px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.07);
+
+  /* Role colors (set by Layout based on user role) */
+  --role-color: #6366f1;
+  --role-light: #818cf8;
+  --role-muted: rgba(99, 102, 241, 0.1);
+  --role-glow: rgba(99, 102, 241, 0.2);
+}
+
+/* Dark mode overrides */
+.dark {
+  --bg-base: #080810;
+  --bg-card: #0d0d1a;
+  --bg-elevated: #121220;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.1);
+  --text-primary: #f0f0ff;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #475569;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 16px 48px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+/* Role-specific CSS variables */
+.role-owner {
+  --role-color: #6366f1;
+  --role-light: #818cf8;
+  --role-muted: rgba(99, 102, 241, 0.1);
+  --role-glow: rgba(99, 102, 241, 0.2);
+}
+.role-warden {
+  --role-color: #10b981;
+  --role-light: #34d399;
+  --role-muted: rgba(16, 185, 129, 0.1);
+  --role-glow: rgba(16, 185, 129, 0.2);
+}
+.role-tenant {
+  --role-color: #8b5cf6;
+  --role-light: #a78bfa;
+  --role-muted: rgba(139, 92, 246, 0.1);
+  --role-glow: rgba(139, 92, 246, 0.2);
+}
+
+/* ══════════════════════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════════════════════ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+
+/* ══════════════════════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════════════════════ */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 100px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ══════════════════════════════════════════════════════
+   CARD COMPONENT
+══════════════════════════════════════════════════════ */
+.card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--t-normal), transform var(--t-normal),
+    border-color var(--t-normal);
+}
+
+.card-clickable {
+  cursor: pointer;
+}
+.card-clickable:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-1px);
+  border-color: var(--role-color);
+}
+.card-clickable:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-card);
+}
+
+/* Glassmorphism card */
+.card-glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: var(--shadow-card);
+}
+.dark .card-glass {
+  background: rgba(13, 13, 26, 0.7);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ══════════════════════════════════════════════════════
+   BADGE
+══════════════════════════════════════════════════════ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+/* ══════════════════════════════════════════════════════
+   INPUT / SELECT
+══════════════════════════════════════════════════════ */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--role-muted);
+  border-color: var(--role-color) !important;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  background: #0d0d1a;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f0f0ff;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #475569;
+}
+
+/* ══════════════════════════════════════════════════════
+   SKELETON
+══════════════════════════════════════════════════════ */
+.skeleton {
+  background: linear-gradient(90deg, #f0f3f9 25%, #e4e9f2 50%, #f0f3f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  border-radius: 8px;
+}
+.dark .skeleton {
+  background: linear-gradient(90deg, #12121f 25%, #1a1a2e 50%, #12121f 75%);
+  background-size: 200% 100%;
+}
+
+/* ══════════════════════════════════════════════════════
+   GLASS OVERLAY
+══════════════════════════════════════════════════════ */
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.dark .glass {
+  background: rgba(13, 13, 26, 0.75);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ══════════════════════════════════════════════════════
+   PAGE TRANSITION
+══════════════════════════════════════════════════════ */
+.page-enter {
+  animation: pageIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ══════════════════════════════════════════════════════
+   TABLE ROWS
+══════════════════════════════════════════════════════ */
+.table-row-hover {
+  transition: background var(--t-fast);
+}
+.table-row-hover:hover {
+  background: rgba(99, 102, 241, 0.04);
+}
+.dark .table-row-hover:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Status-colored left border on table rows */
+.row-pending {
+  border-left: 3px solid #ef4444;
+}
+.row-paid {
+  border-left: 3px solid #10b981;
+}
+.row-submitted {
+  border-left: 3px solid #f59e0b;
+}
+
+/* ══════════════════════════════════════════════════════
+   OWNER SIDEBAR (slim hover expand)
+══════════════════════════════════════════════════════ */
+.owner-sidebar {
+  width: var(--sidebar-collapsed);
+  transition: width var(--t-normal);
+  overflow: hidden;
+}
+.owner-sidebar:hover,
+.owner-sidebar.expanded {
+  width: var(--sidebar-width);
+}
+
+.sidebar-label {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity var(--t-fast), width var(--t-normal);
+}
+.owner-sidebar:hover .sidebar-label,
+.owner-sidebar.expanded .sidebar-label {
+  opacity: 1;
+  width: auto;
+}
+
+.sidebar-section-title {
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+  transition: opacity var(--t-fast), height var(--t-normal);
+}
+.owner-sidebar:hover .sidebar-section-title,
+.owner-sidebar.expanded .sidebar-section-title {
+  opacity: 1;
+  height: auto;
+}
+
+/* Active sidebar indicator */
+.sidebar-item-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--role-color);
+  border-radius: 0 3px 3px 0;
+}
+
+/* ══════════════════════════════════════════════════════
+   WARDEN TOP NAV
+══════════════════════════════════════════════════════ */
+.top-nav-item {
+  position: relative;
+  transition: color var(--t-fast);
+}
+.top-nav-item::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--role-color);
+  border-radius: 2px 2px 0 0;
+  transform: scaleX(0);
+  transition: transform var(--t-normal);
+}
+.top-nav-item.active::after {
+  transform: scaleX(1);
+}
+
+/* ══════════════════════════════════════════════════════
+   TENANT BOTTOM NAV
+══════════════════════════════════════════════════════ */
+.bottom-nav {
+  height: var(--bottom-nav-height);
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.08);
+}
+.dark .bottom-nav {
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.bottom-nav-item {
+  transition: all var(--t-fast);
+}
+.bottom-nav-item.active .bottom-nav-icon {
+  color: var(--role-color);
+  transform: translateY(-2px);
+}
+.bottom-nav-item .bottom-nav-dot {
+  display: none;
+}
+.bottom-nav-item.active .bottom-nav-dot {
+  display: block;
+}
+
+/* ══════════════════════════════════════════════════════
+   NOTIFICATION TOAST (e-commerce style)
+══════════════════════════════════════════════════════ */
+.notif-toast {
+  animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.notif-toast-exit {
+  animation: toastOut 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* Bell dot pulse */
+.notif-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  border: 2px solid var(--bg-card);
+  animation: pulseDot 1.5s ease-in-out infinite;
+}
+
+/* ══════════════════════════════════════════════════════
+   RECHARTS OVERRIDES
+══════════════════════════════════════════════════════ */
+.recharts-text {
+  fill: var(--text-tertiary);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+}
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: var(--border);
+}
+
+/* ══════════════════════════════════════════════════════
+   STAGGER ANIMATION
+══════════════════════════════════════════════════════ */
+.stagger-children > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger-children > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.stagger-children > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.stagger-children > *:nth-child(4) {
+  animation-delay: 150ms;
+}
+.stagger-children > *:nth-child(5) {
+  animation-delay: 200ms;
+}
+.stagger-children > *:nth-child(6) {
+  animation-delay: 250ms;
+}
+.stagger-children > *:nth-child(7) {
+  animation-delay: 300ms;
+}
+.stagger-children > *:nth-child(8) {
+  animation-delay: 350ms;
+}
+
+/* ══════════════════════════════════════════════════════
+   PROGRESS BAR
+══════════════════════════════════════════════════════ */
+.progress-bar-track {
+  background: var(--border);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: var(--role-color);
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+.progress-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+/* ══════════════════════════════════════════════════════
+   ROOM IMAGE PLACEHOLDER
+══════════════════════════════════════════════════════ */
+.room-img-placeholder {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ══════════════════════════════════════════════════════
+   COMPACT TABLE
+══════════════════════════════════════════════════════ */
+.compact-table thead th {
+  padding: 10px 14px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+.compact-table tbody td {
+  padding: 10px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.compact-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.compact-table tbody tr {
+  transition: background var(--t-fast);
+}
+.compact-table tbody tr:hover {
+  background: rgba(99, 102, 241, 0.04);
+}
+.dark .compact-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ══════════════════════════════════════════════════════
+   SIDE DRAWER
+══════════════════════════════════════════════════════ */
+.side-drawer {
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ══════════════════════════════════════════════════════
+   HOVER REVEAL ACTIONS (table rows)
+══════════════════════════════════════════════════════ */
+.action-reveal {
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity var(--t-fast), transform var(--t-fast);
+}
+tr:hover .action-reveal,
+.card:hover .action-reveal {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ══════════════════════════════════════════════════════
+   LIVE INDICATOR DOT
+══════════════════════════════════════════════════════ */
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: pulseDot 1.5s ease-in-out infinite;
+  display: inline-block;
+}
+
+/* ══════════════════════════════════════════════════════
+   PRINT
+══════════════════════════════════════════════════════ */
+@media print {
+  .no-print,
+  aside,
+  .bottom-nav,
+  .top-nav-bar {
+    display: none !important;
+  }
+  .main-content {
+    margin: 0 !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   MOBILE
+══════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .card {
+    border-radius: 12px;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+}
